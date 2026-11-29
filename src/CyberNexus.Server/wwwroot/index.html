@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CyberNexus</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d2b33'/%3E%3Cpath d='M9 22V10l14 12V10' fill='none' stroke='%2358d1c4' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <div class="login-brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 22V10l14 12V10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+      <h1>CyberNexus</h1>
+      <p>Run every station in the café from one desk: sessions, billing and access control.</p>
+    </div>
+    <form id="login-form" class="login-form" autocomplete="on">
+      <h2>Admin sign in</h2>
+      <label>Username<input name="username" autocomplete="username" required autofocus></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <div id="app" class="shell" hidden>
+    <nav class="rail" aria-label="Main">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 22V10l14 12V10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+        <span>CyberNexus</span>
+      </div>
+      <a href="#floor" data-nav="floor"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg>Floor</a>
+      <a href="#customers" data-nav="customers"><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 14c.5-3 2.5-4.5 5-4.5s4.5 1.5 5 4.5"/></svg>Customers</a>
+      <a href="#sessions" data-nav="sessions"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>Sessions</a>
+      <a href="#rules" data-nav="rules"><svg viewBox="0 0 16 16"><path d="M8 1.5l5 2v4c0 3-2 5.5-5 7-3-1.5-5-4-5-7v-4z"/></svg>Access rules</a>
+      <a href="#network" data-nav="network"><svg viewBox="0 0 16 16"><circle cx="8" cy="3" r="1.5"/><circle cx="3" cy="12" r="1.5"/><circle cx="13" cy="12" r="1.5"/><path d="M8 4.5v3M8 7.5L3.8 10.8M8 7.5l4.2 3.3"/></svg>Network</a>
+      <a href="#admins" data-nav="admins"><svg viewBox="0 0 16 16"><circle cx="5" cy="8" r="2.5"/><path d="M7.5 8H14M12 8v2.5M10 8v1.5"/></svg>Admins</a>
+      <div class="rail-foot">
+        <span id="whoami"></span>
+        <button class="linklike" data-act="logout">Sign out</button>
+        <span id="live" class="live" title="Connection to the server">Connecting</span>
+      </div>
+    </nav>
+    <main id="view" class="view"></main>
+  </div>
+
+  <dialog id="dlg-start">
+    <form method="dialog" data-form="start">
+      <h2>Start session</h2>
+      <p class="dlg-sub" id="start-computer"></p>
+      <label>Customer
+        <select name="customerId" id="start-customer"></select>
+      </label>
+      <div id="start-new">
+        <label>Full name<input name="fullName" maxlength="80"></label>
+        <label>Phone <span class="hint">optional</span><input name="phone" inputmode="tel" maxlength="20"></label>
+      </div>
+      <p class="form-error" role="alert"></p>
+      <div class="dlg-actions">
+        <button class="btn" type="button" data-act="close-dialog">Cancel</button>
+        <button class="btn accent" type="submit">Start session</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-end">
+    <form method="dialog" data-form="end">
+      <h2>End session and take payment</h2>
+      <p class="dlg-sub" id="end-summary"></p>
+      <p class="amount" id="end-amount"></p>
+      <label>Payment method
+        <select name="method" id="end-method"><option>Cash</option><option>M-Pesa</option><option>Card</option></select>
+      </label>
+      <label id="end-ref-wrap" hidden>Reference code<input name="reference" id="end-ref" maxlength="40"></label>
+      <p class="form-error" role="alert"></p>
+      <div class="dlg-actions">
+        <button class="btn" type="button" data-act="close-dialog">Keep running</button>
+        <button class="btn primary" type="submit">Record payment and end</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-computer">
+    <form method="dialog" data-form="computer">
+      <h2>Add a computer</h2>
+      <p class="dlg-sub">Find the MAC address on the other PC with <code>ipconfig /all</code> on Windows or <code>ip link</code> on Linux, or use the Network page to discover it.</p>
+      <label>Name<input name="name" maxlength="40" placeholder="PC-01" required></label>
+      <label>MAC address<input name="macAddress" placeholder="AA:BB:CC:DD:EE:FF" required></label>
+      <p class="form-error" role="alert"></p>
+      <div class="dlg-actions">
+        <button class="btn" type="button" data-act="close-dialog">Cancel</button>
+        <button class="btn primary" type="submit">Add computer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-software">
+    <form method="dialog" data-form="software">
+      <h2>Install or update software</h2>
+      <p class="dlg-sub" id="software-targets"></p>
+      <label>Action
+        <select name="name"><option value="install">Install</option><option value="update">Update</option></select>
+      </label>
+      <label>Package ID
+        <input name="argument" placeholder="VideoLAN.VLC or vlc" maxlength="100" required>
+      </label>
+      <p class="hint">Windows uses winget IDs, Linux uses apt or dnf package names. Mixed selections need one run per OS.</p>
+      <p class="form-error" role="alert"></p>
+      <div class="dlg-actions">
+        <button class="btn" type="button" data-act="close-dialog">Cancel</button>
+        <button class="btn primary" type="submit">Send to computers</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="lib/signalr.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

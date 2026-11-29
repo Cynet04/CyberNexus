@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/CyberNexus.Shared/CyberNexus.Shared.csproj" />
+  <Project Path="src/CyberNexus.Server/CyberNexus.Server.csproj" />
+  <Project Path="src/CyberNexus.Agent/CyberNexus.Agent.csproj" />
+</Solution>
